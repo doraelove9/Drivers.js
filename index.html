@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drivers.js - Driver.js Extension Library</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 32px 20px 80px;
+    }
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 36px;
+    }
+    h1 {
+      font-size: 2.2rem;
+      margin: 0 0 8px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin: 0;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    select, button {
+      font-size: 0.95rem;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.primary {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      border: none;
+      font-weight: 700;
+    }
+    button.primary:hover {
+      opacity: 0.9;
+    }
+    .demo-targets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .target-box {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .target-box h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    pre {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+    }
+    .status-log {
+      font-family: monospace;
+      font-size: 0.9rem;
+      color: #34d399;
+      background: #020617;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Drivers.js</h1>
+      <p class="subtitle">Driver.js をもっと使いやすく拡張するラッパーライブラリ</p>
+    </header>
+
+    <section class="card">
+      <h2>インタラクティブ・デモ</h2>
+      <div class="controls">
+        <label>
+          スタイル (<code>style</code>):
+          <select id="styleSelect">
+            <option value="usually">usually (標準)</option>
+            <option value="black" selected>black (かっこいい黒)</option>
+            <option value="white">white (きれいな白)</option>
+          </select>
+        </label>
+
+        <label>
+          背景タップ終了 (<code>outofrange</code>):
+          <select id="outOfRangeSelect">
+            <option value="false" selected>false (暗い所タップで閉じない)</option>
+            <option value="true">true (暗い所タップで閉じる)</option>
+          </select>
+        </label>
+
+        <button class="primary" id="startDemoBtn">ツアーを開始する</button>
+      </div>
+
+      <div class="status-log" id="statusLog">d.isPopover: false (待機中)</div>
+
+      <div class="demo-targets">
+        <div class="target-box" id="step-1">
+          <h3>Step 1: スタイル選択</h3>
+          <p><code>style: "usually" | "black" | "white"</code> で見た目を一瞬で切り替えられます。</p>
+        </div>
+        <div class="target-box" id="step-2">
+          <h3>Step 2: outofrange</h3>
+          <p><code>outofrange: false</code> なら暗い背景をタップしても終了しません。</p>
+        </div>
+        <div class="target-box" id="step-3">
+          <h3>Step 3: arrange &amp; steptext</h3>
+          <p><code>d.step.start / now / end</code> と <code>d.isPopover</code> を自由に制御！</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>導入方法 (GitHub Pages)</h2>
+      <pre><code>&lt;script src="https://doraelove9.github.io/Drivers.js/drivers.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const tour = driver({
+    showProgress: true,
+    popover: {
+      outofrange: false,
+      style: "black"
+    },
+    steps: [
+      { element: "#step-1", popover: { title: "最初", description: "1つ目の説明" } },
+      { element: "#step-2", popover: { title: "次", description: "2つ目の説明" } },
+      { element: "#step-3", popover: { title: "最後", description: "3つ目の説明" } }
+    ]
+  }).arrange(d => {
+    d.steptext = `${d.step.start} / ${d.step.now} / ${d.step.end}`;
+    if (d.isPopover === true) {
+      console.log("表示されてるね！");
+    }
+  });
+
+  tour.drive();
+&lt;/script&gt;</code></pre>
+    </section>
+  </div>
+
+  <script src="./drivers.js"></script>
+  <script>
+    const statusLog = document.getElementById("statusLog");
+    const styleSelect = document.getElementById("styleSelect");
+    const outOfRangeSelect = document.getElementById("outOfRangeSelect");
+    const startDemoBtn = document.getElementById("startDemoBtn");
+
+    startDemoBtn.addEventListener("click", () => {
+      const selectedStyle = styleSelect.value;
+      const allowOutOfRange = outOfRangeSelect.value === "true";
+
+      const tour = driver({
+        showProgress: true,
+        popover: {
+          outofrange: allowOutOfRange,
+          style: selectedStyle
+        },
+        steps: [
+          {
+            element: "#step-1",
+            popover: {
+              title: "スタイル: " + selectedStyle,
+              description: "popover.style で選んだテーマが適用されています。"
+            }
+          },
+          {
+            element: "#step-2",
+            popover: {
+              title: "outofrange: " + allowOutOfRange,
+              description: allowOutOfRange
+                ? "暗い背景をタップするとツアーが閉じます。"
+                : "暗い背景をタップしても閉じません（×ボタンか次へで進めます）。"
+            }
+          },
+          {
+            element: "#step-3",
+            popover: {
+              title: "arrange() & steptext",
+              description: "ステップ表示が start / now / end 形式にカスタマイズされています！"
+            }
+          }
+        ]
+      }).arrange(d => {
+        d.steptext = `${d.step.start} / ${d.step.now} / ${d.step.end}`;
+        if (d.isPopover === true) {
+          statusLog.textContent = `d.isPopover: true | 表示されてるね！ (${d.steptext})`;
+        } else {
+          statusLog.textContent = `d.isPopover: false (ツアー終了)`;
+        }
+      });
+
+      tour.drive();
+    });
+  </script>
+</body>
+</html>
